@@ -5,57 +5,148 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SpeakSmooth</title>
   <style>
-    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#eff5ff;font-family:system-ui,sans-serif}
-    .card{width:min(680px,100%);padding:28px;background:#fff;border-radius:18px;box-sizing:border-box}
-    textarea,select,button{width:100%;padding:12px;margin-top:8px;border-radius:8px;font:inherit;box-sizing:border-box}
-    textarea{min-height:180px}
-    button{border:0;background:#2563eb;color:#fff;cursor:pointer}
-    #stop{background:#64748b}
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #eff5ff;
+      font-family: system-ui, sans-serif;
+    }
+
+    .card {
+      width: min(680px, 100%);
+      padding: 28px;
+      background: white;
+      border-radius: 18px;
+      box-sizing: border-box;
+    }
+
+    textarea, select, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      border-radius: 8px;
+      font: inherit;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      min-height: 180px;
+    }
+
+    button {
+      border: 0;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+
+    #stop {
+      background: #64748b;
+    }
+
+    #status {
+      min-height: 24px;
+      color: #475569;
+    }
   </style>
 </head>
 <body>
   <main class="card">
     <h1>SpeakSmooth</h1>
-    <textarea id="text" placeholder="Your speech will appear here"></textarea>
 
+    <label for="language">Source language</label>
     <select id="language">
-      <option value="en-US">English</option>
-      <option value="es-ES">Spanish</option>
-      <option value="fr-FR">French</option>
-      <option value="hi-IN">Hindi</option>
-      <option value="ta-IN">Tamil</option>
+      <option value="en-US" data-code="en">English</option>
+      <option value="hi-IN" data-code="hi">Hindi</option>
+      <option value="es-ES" data-code="es">Spanish</option>
+      <option value="fr-FR" data-code="fr">French</option>
+      <option value="de-DE" data-code="de">German</option>
+      <option value="ta-IN" data-code="ta">Tamil</option>
+      <option value="te-IN" data-code="te">Telugu</option>
+      <option value="bn-IN" data-code="bn">Bengali</option>
+      <option value="ml-IN" data-code="ml">Malayalam</option>
+      <option value="mr-IN" data-code="mr">Marathi</option>
+      <option value="gu-IN" data-code="gu">Gujarati</option>
+      <option value="kn-IN" data-code="kn">Kannada</option>
+      <option value="ar-SA" data-code="ar">Arabic</option>
+      <option value="ja-JP" data-code="ja">Japanese</option>
+      <option value="ko-KR" data-code="ko">Korean</option>
+      <option value="zh-CN" data-code="zh">Chinese</option>
     </select>
 
+    <textarea id="text" placeholder="English translation will appear here"></textarea>
     <button id="start">Start listening</button>
     <button id="stop">Stop</button>
+    <p id="status"></p>
   </main>
 
   <script>
     const text = document.getElementById("text");
-    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const language = document.getElementById("language");
+    const status = document.getElementById("status");
+    const Recognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (!Recognition) {
-      alert("Speech recognition requires Chrome or Edge.");
+      status.textContent =
+        "Speech recognition requires Google Chrome or Microsoft Edge.";
     } else {
       const recognition = new Recognition();
       recognition.continuous = true;
-      recognition.interimResults = true;
+      recognition.interimResults = false;
 
       document.getElementById("start").onclick = () => {
-        recognition.lang = document.getElementById("language").value;
+        recognition.lang = language.value;
+        status.textContent = "Listening...";
         recognition.start();
       };
 
-      document.getElementById("stop").onclick = () => recognition.stop();
+      document.getElementById("stop").onclick = () => {
+        recognition.stop();
+        status.textContent = "Stopped.";
+      };
 
-      recognition.onresult = event => {
-        let transcript = "";
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          if (event.results[i].isFinal) {
-            transcript += event.results[i][0].transcript + " ";
-          }
+      recognition.onerror = event => {
+        status.textContent = "Recognition error: " + event.error;
+      };
+
+      recognition.onend = () => {
+        if (status.textContent === "Listening...") {
+          status.textContent = "Listening stopped.";
         }
-        text.value += transcript;
+      };
+
+      recognition.onresult = async event => {
+        const spokenText =
+          event.results[event.resultIndex][0].transcript;
+
+        status.textContent = "Translating...";
+        const sourceCode =
+          language.options[language.selectedIndex].dataset.code;
+
+        try {
+          const url =
+            "https://api.mymemory.translated.net/get?q=" +
+            encodeURIComponent(spokenText) +
+            "&langpair=" + sourceCode + "|en";
+
+          const response = await fetch(url);
+          const result = await response.json();
+
+          if (result.responseStatus !== 200) {
+            throw new Error(result.responseDetails);
+          }
+
+          text.value +=
+            result.responseData.translatedText + "\n";
+          status.textContent = "Translation complete.";
+        } catch (error) {
+          status.textContent =
+            "Translation failed: " + error.message;
+        }
       };
     }
   </script>
