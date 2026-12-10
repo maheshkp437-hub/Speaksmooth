@@ -5,43 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SpeakSmooth</title>
   <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: #eff5ff;
-      font-family: system-ui, sans-serif;
-    }
-    main {
-      width: min(680px, calc(100% - 32px));
-      padding: 28px;
-      background: white;
-      border-radius: 18px;
-      box-sizing: border-box;
-    }
-    textarea, select, button {
-      width: 100%;
-      padding: 12px;
-      margin-top: 8px;
-      border-radius: 8px;
-      font: inherit;
-      box-sizing: border-box;
-    }
-    textarea { min-height: 180px; }
-    button {
-      margin-top: 16px;
-      border: 0;
-      background: #2563eb;
-      color: white;
-      cursor: pointer;
-    }
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#eff5ff;font-family:system-ui,sans-serif}
+    .card{width:min(680px,100%);padding:28px;background:#fff;border-radius:18px;box-sizing:border-box}
+    textarea,select,button{width:100%;padding:12px;margin-top:8px;border-radius:8px;font:inherit;box-sizing:border-box}
+    textarea{min-height:180px}
+    button{border:0;background:#2563eb;color:#fff;cursor:pointer}
+    #stop{background:#64748b}
   </style>
 </head>
 <body>
-  <main>
+  <main class="card">
     <h1>SpeakSmooth</h1>
-    <textarea id="text" placeholder="Enter text here"></textarea>
+    <textarea id="text" placeholder="Your speech will appear here"></textarea>
 
     <select id="language">
       <option value="en-US">English</option>
@@ -51,35 +26,38 @@
       <option value="ta-IN">Tamil</option>
     </select>
 
-    
-      <option value="0.8">Slow</option>
-      <option value="1" selected>Normal</option>
-      <option value="1.2">Fast</option>
-    </select>
-
-    <button id="speak">Start listening</button>
+    <button id="start">Start listening</button>
     <button id="stop">Stop</button>
   </main>
 
   <script>
     const text = document.getElementById("text");
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    document.getElementById("speak").onclick = () => {
-      if (!text.value.trim()) {
-        alert("Please enter some text.");
-        return;
-      }
+    if (!Recognition) {
+      alert("Speech recognition requires Chrome or Edge.");
+    } else {
+      const recognition = new Recognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
 
-      speechSynthesis.cancel();
-      const speech = new SpeechSynthesisUtterance(text.value);
-      speech.lang = document.getElementById("language").value;
-      speech.rate = Number(document.getElementById("speed").value);
-      speechSynthesis.speak(speech);
-    };
+      document.getElementById("start").onclick = () => {
+        recognition.lang = document.getElementById("language").value;
+        recognition.start();
+      };
 
-    document.getElementById("stop").onclick = () => {
-      speechSynthesis.cancel();
-    };
+      document.getElementById("stop").onclick = () => recognition.stop();
+
+      recognition.onresult = event => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            transcript += event.results[i][0].transcript + " ";
+          }
+        }
+        text.value += transcript;
+      };
+    }
   </script>
 </body>
 </html>
