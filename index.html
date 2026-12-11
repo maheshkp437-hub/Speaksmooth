@@ -55,6 +55,47 @@
 </head>
 <body>
   <main class="card">
+    <header class="brand">
+  <svg class="brand-mark" viewBox="0 0 64 64" role="img"
+       aria-labelledby="logoTitle" xmlns="http://www.w3.org/2000/svg">
+    <title id="logoTitle">SpeakSmooth logo</title>
+
+    <defs>
+      <linearGradient id="logoGradient" x1="8" y1="8" x2="56" y2="58"
+                      gradientUnits="userSpaceOnUse">
+        <stop stop-color="#3977ff"/>
+        <stop offset="1" stop-color="#8b45d9"/>
+      </linearGradient>
+
+      <linearGradient id="bubbleGradient" x1="10" y1="5"
+                      x2="53" y2="56" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#eef3ff"/>
+        <stop offset="1" stop-color="#f5edff"/>
+      </linearGradient>
+    </defs>
+
+    <path d="M32 3.5c-15.74 0-28.5 12.76-28.5 28.5S16.26 60.5 32 60.5
+             c5.46 0 10.57-1.54 14.91-4.2l10.96 2.43-2.42-10.95
+             A28.35 28.35 0 0 0 60.5 32C60.5 16.26 47.74 3.5 32 3.5Z"
+          fill="url(#bubbleGradient)" stroke="#e1e7ff"/>
+
+    <rect x="26" y="14" width="12" height="25" rx="6"
+          fill="url(#logoGradient)"/>
+
+    <path d="M20 30v2a12 12 0 0 0 24 0v-2M32 44v7m-8 0h16"
+          fill="none" stroke="url(#logoGradient)"
+          stroke-width="3.5" stroke-linecap="round"/>
+
+    <path d="M12.5 26v9m-4-6v3m47-6v9m4-6v3"
+          stroke="url(#logoGradient)" stroke-width="2.5"
+          stroke-linecap="round" opacity=".8"/>
+  </svg>
+
+  <div>
+    <h1 class="brand-name">SpeakSmooth</h1>
+    <p class="tagline">Your voice, understood across languages.</p>
+  </div>
+</header>
     <h1>SpeakSmooth</h1>
 
     <label for="language">Source language</label>
@@ -152,4 +193,4 @@
   </script>
 </body>
 </html>
- Add SpeakSmooth logo and UI polis
+
